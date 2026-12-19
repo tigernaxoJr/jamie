@@ -13,21 +13,31 @@
           <template #title>選擇複習主題</template>
         </CategorySelector>
       </div>
+      <q-btn
+        class="btn-3d full-width q-mt-md"
+        color="primary"
+        :label="`📕 只翻錯字本（${mistakeWords.length} 字）`"
+        :disable="mistakeWords.length === 0"
+        to="/review?mode=mistakes"
+      />
     </div>
 
     <!-- 單字卡 -->
     <div v-else class="page-container">
       <PageTitle
         emoji="📖"
-        title="單字複習"
+        :title="isMistakeMode ? '錯字卡' : '單字複習'"
         :subtitle="`${reviewWords.length} 張單字卡 · 已翻開 ${revealedWords.size} 張`"
       >
         <template #actions>
-          <q-btn flat color="primary" icon="category" label="換主題" @click="isReviewing = false" />
+          <q-btn flat color="primary" icon="category" label="換主題" @click="changeTopic" />
         </template>
       </PageTitle>
 
-      <div class="toolbar app-card q-pa-sm q-mb-lg row items-center q-gutter-sm">
+      <div v-if="isMistakeMode && !reviewWords.length" class="app-card q-pa-lg text-center">
+        🎉 錯字本是空的
+      </div>
+      <div v-else class="toolbar app-card q-pa-sm q-mb-lg row items-center q-gutter-sm">
         <q-btn-toggle
           v-model="reviewMode"
           rounded
@@ -89,25 +99,47 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useLocalStorage } from '@vueuse/core';
 import PageTitle from 'src/components/PageTitle.vue';
 import Categories from '../infra/Category';
-import { loadQuizWords } from '../infra/WordBank';
+import { getMistakeWords, getWordsByCategories } from '../index';
 import type { QuizWord } from '../domain';
 import SpeechStrip from './QuizPage/SpeechStrip.vue';
 import CategorySelector from './CategorySelector.vue';
 
 const isReviewing = ref(false);
+const route = useRoute();
+const router = useRouter();
+const isMistakeMode = computed(() => route.query.mode === 'mistakes');
+const mistakeWords = ref<QuizWord[]>([]);
 const selectedCategories = useLocalStorage<string[]>('review-selected-categories', []);
 const reviewWords = ref<QuizWord[]>([]);
 const reviewMode = ref<'en-ch' | 'ch-en'>('ch-en');
 const revealedWords = ref(new Set<number>());
 
 const startReview = () => {
-  reviewWords.value = loadQuizWords(new Set(selectedCategories.value));
+  reviewWords.value = isMistakeMode.value
+    ? mistakeWords.value
+    : getWordsByCategories(selectedCategories.value);
   revealedWords.value.clear();
   isReviewing.value = true;
 };
+
+const changeTopic = () => {
+  if (route.query.mode !== undefined) void router.push('/review');
+  else isReviewing.value = false;
+};
+
+watch(
+  () => route.query.mode,
+  () => {
+    mistakeWords.value = getMistakeWords();
+    if (isMistakeMode.value) startReview();
+    else isReviewing.value = false;
+  },
+  { immediate: true },
+);
 
 const toggleReveal = (wordId: number) => {
   if (revealedWords.value.has(wordId)) {

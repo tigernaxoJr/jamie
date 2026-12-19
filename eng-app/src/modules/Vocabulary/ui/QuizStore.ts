@@ -3,12 +3,13 @@ import { useLocalStorage } from '@vueuse/core';
 import { computed, ref } from 'vue';
 import { readJson } from 'src/utils/storage';
 import type { QuizMeta, QuizWord } from '../domain';
-import { loadQuizWords } from '../infra/WordBank';
+import { getMistakeWords, getWordsByCategories } from '../index';
 import { WordMetaStorage } from '../infra/WordMetaStorage';
 import { ActivityLog } from '../infra/ActivityLog';
 import Categories from '../infra/Category';
 
 const LEGACY_WORDS_KEY = 'words';
+type QuizMode = 'topics' | 'mistakes';
 
 /**
  * 舊版會把整份單字清單存在 localStorage 'words'。
@@ -38,6 +39,7 @@ const migrateLegacyWords = () => {
 
 export const useQuizStore = defineStore('quizStore', () => {
   const categoryOptions = ref(Categories);
+  const mode = ref<QuizMode>('topics');
   const selectedCategories = useLocalStorage<string[]>('quiz-selected-categories', []);
   const lastWordIds = useLocalStorage<number[]>('quiz-last-word-ids', []);
 
@@ -53,17 +55,30 @@ export const useQuizStore = defineStore('quizStore', () => {
   migrateLegacyWords();
   // 單字清單由題庫 + 長期記憶 (WordMetaStorage) 組成，不再整份存進 localStorage，
   // 避免每次答題都序列化整個清單，也讓題庫更新能直接生效。
-  const words = ref<QuizWord[]>(loadQuizWords(new Set(selectedCategories.value)));
+  const words = ref<QuizWord[]>(getWordsByCategories(selectedCategories.value));
+
+  /** 從長期記憶重新載入單字（其他模組如遊戲也可能更新答題記錄）。 */
+  const reloadWords = () => {
+    words.value =
+      mode.value === 'mistakes'
+        ? getMistakeWords()
+        : getWordsByCategories(selectedCategories.value);
+  };
+
+  const setMode = (nextMode: QuizMode) => {
+    mode.value = nextMode;
+    reloadWords();
+  };
 
   /**
-   * 重新開始：清除當前所選類別的單字 metadata，然後重新載入。
+   * 重新開始：清除當前題目的單字 metadata，然後重新載入。
    */
   const resetQuiz = () => {
     // 清除當前單字的長期記憶
     const currentEnglishKeys = words.value.map((w) => w.english);
     WordMetaStorage.removeMany(currentEnglishKeys);
     lastWordIds.value = [];
-    words.value = loadQuizWords(new Set(selectedCategories.value));
+    reloadWords();
   };
 
   /**
@@ -71,13 +86,7 @@ export const useQuizStore = defineStore('quizStore', () => {
    */
   const setCategories = (ids: string[]) => {
     selectedCategories.value = ids;
-    words.value = loadQuizWords(new Set(selectedCategories.value));
-  };
-  /**
-   * 從長期記憶重新載入單字（其他模組如遊戲也可能更新答題記錄）。
-   */
-  const reloadWords = () => {
-    words.value = loadQuizWords(new Set(selectedCategories.value));
+    reloadWords();
   };
 
   /**
@@ -125,11 +134,13 @@ export const useQuizStore = defineStore('quizStore', () => {
   const clearMemory = () => {
     WordMetaStorage.clearAll();
     lastWordIds.value = [];
-    words.value = loadQuizWords(new Set(selectedCategories.value));
+    reloadWords();
   };
 
   return {
     words,
+    mode,
+    setMode,
     categoryOptions,
     selectedCategories,
     setCategories,

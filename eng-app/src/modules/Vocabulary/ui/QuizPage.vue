@@ -14,14 +14,32 @@
             <template #title>選擇測驗主題</template>
           </CategorySelector>
         </div>
+        <q-btn
+          class="btn-3d full-width q-mt-md"
+          color="primary"
+          :label="`📕 錯字本測驗（${mistakeCount} 字）`"
+          :disable="mistakeCount === 0"
+          @click="toggleMistakeMode"
+        />
       </template>
 
       <!-- 測驗 -->
       <template v-else>
-        <PageTitle emoji="✏️" title="單字測驗" :subtitle="`這一輪共 ${store.meta.count} 個單字`">
+        <PageTitle
+          :emoji="isMistakeMode ? '📕' : '✏️'"
+          :title="isMistakeMode ? '錯字本' : '單字測驗'"
+          :subtitle="
+            isMistakeMode
+              ? `還有 ${mistakeCount} 個字 · 連續答對 ${MASTERED_STREAK} 次就過關`
+              : `這一輪共 ${store.meta.count} 個單字`
+          "
+        >
           <template #actions>
             <QuizActionsMenu
+              :mistake-mode="isMistakeMode"
+              :mistake-count="mistakeCount"
               @change-topic="openCategorySelection"
+              @toggle-mistakes="toggleMistakeMode"
               @reset="handleResetQuiz"
               @clear-all="handleClearMemory"
             />
@@ -64,6 +82,13 @@
               :word="currentWord.english"
               :goal-reached="goalJustReached"
             />
+            <div
+              v-if="mistakeJustMastered"
+              role="status"
+              class="text-center text-weight-bold q-mt-sm"
+            >
+              🎉 {{ currentWord.english }} 過關，移出錯字本！
+            </div>
 
             <input
               ref="inputEl"
@@ -88,6 +113,12 @@
             />
           </template>
 
+          <div v-else-if="isMistakeMode" class="text-center q-py-lg">
+            <div style="font-size: 3rem">🎉</div>
+            <div class="text-h6 q-mt-sm">錯字本是空的</div>
+            <div class="text-muted q-mt-xs">答錯的字會自動收進來</div>
+            <q-btn class="btn-3d q-mt-md" color="primary" label="回到主題測驗" to="/quiz" />
+          </div>
           <div v-else class="text-center q-py-lg">
             <div style="font-size: 3rem">📭</div>
             <div class="text-h6 q-mt-sm">沒有題目</div>
@@ -101,7 +132,12 @@
           </div>
         </div>
 
-        <InfoStrip :meta="store.meta" class="q-mt-lg" @click-stat="(type) => (statType = type)" />
+        <InfoStrip
+          v-if="!isMistakeMode || store.words.length"
+          :meta="store.meta"
+          class="q-mt-lg"
+          @click-stat="(type) => (statType = type)"
+        />
       </template>
     </div>
 
@@ -110,11 +146,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed, nextTick } from 'vue';
+import { onMounted, ref, computed, nextTick, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import PageTitle from 'src/components/PageTitle.vue';
 import { useQuizStore } from './QuizStore';
-import { DAILY_GOAL, getTodayProgress } from '../index';
-import { type QuizWord, WordQuizService, isCorrectAnswer } from '../domain';
+import { DAILY_GOAL, getMistakeWords, getTodayProgress, MASTERED_STREAK } from '../index';
+import { type QuizWord, WordQuizService, isCorrectAnswer, isMistake } from '../domain';
 import InfoStrip from './QuizPage/InfoStrip.vue';
 import SpeechStrip from './QuizPage/SpeechStrip.vue';
 import AnswerFeedback from './QuizPage/AnswerFeedback.vue';
@@ -126,6 +163,13 @@ import CategorySelector from './CategorySelector.vue';
 const quizService = new WordQuizService();
 const answer = ref<string>('');
 const store = useQuizStore();
+const route = useRoute();
+const router = useRouter();
+const isMistakeMode = computed(() => store.mode === 'mistakes');
+const topicMistakeCount = ref(0);
+const mistakeCount = computed(() =>
+  isMistakeMode.value ? store.words.filter(isMistake).length : topicMistakeCount.value,
+);
 const currentWord = ref<QuizWord | undefined>(undefined);
 const showHint = ref<boolean>(false);
 const showLength = ref<boolean>(false);
@@ -133,6 +177,11 @@ const showAnswer = ref<boolean>(false);
 const isSelectingCategory = ref(false);
 const inputEl = ref<HTMLInputElement | null>(null);
 const goalJustReached = ref(false);
+const mistakeJustMastered = ref(false);
+
+const toggleMistakeMode = () => {
+  void router.push(isMistakeMode.value ? '/quiz' : '/quiz?mode=mistakes');
+};
 
 // Category Selection
 const tempSelectedCategories = ref<string[]>([]);
@@ -168,18 +217,11 @@ const currentCategoryInfo = computed(() => {
   return category.name;
 });
 
-// next
-onMounted(() => {
-  store.reloadWords();
-  if (store.words.length === 0) {
-    openCategorySelection();
-  } else {
-    nextQuestion();
-  }
-});
-
 const nextQuestion = () => {
+  if (isMistakeMode.value) store.reloadWords();
+  else topicMistakeCount.value = getMistakeWords().length;
   goalJustReached.value = false;
+  mistakeJustMastered.value = false;
   answerChecked.value = false;
   correctAns.value = false;
   errorAns.value = false;
@@ -216,6 +258,12 @@ const checkAnswer = () => {
   // 立刻記錄，不等按下一題（離開頁面或重新開始時才不會遺失或記錯）
   if (correctAns.value || errorAns.value) {
     store.recordAnswer(currentWord.value.id, correctAns.value);
+    if (isMistakeMode.value) {
+      mistakeJustMastered.value =
+        correctAns.value && currentWord.value.correctRec.consecutive === MASTERED_STREAK;
+    } else {
+      topicMistakeCount.value = getMistakeWords().length;
+    }
     // 這一題剛好達成每日目標
     goalJustReached.value = correctAns.value && getTodayProgress().correct === DAILY_GOAL;
   }
@@ -224,7 +272,18 @@ const checkAnswer = () => {
 /** 點統計數字時要列出的單字類型，null = 不顯示 */
 const statType = ref<string | null>(null);
 
-// 重新開始（清除當前類別記錄）
+const syncRouteMode = () => {
+  store.setMode(route.query.mode === 'mistakes' ? 'mistakes' : 'topics');
+  statType.value = null;
+  isSelectingCategory.value = false;
+  if (!isMistakeMode.value && store.words.length === 0) openCategorySelection();
+  nextQuestion();
+};
+
+onMounted(syncRouteMode);
+watch(() => route.query.mode, syncRouteMode);
+
+// 重新開始（清除當前題庫記錄）
 const handleResetQuiz = () => {
   store.resetQuiz();
   nextQuestion();

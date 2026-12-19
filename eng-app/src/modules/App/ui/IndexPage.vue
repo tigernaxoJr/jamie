@@ -87,9 +87,17 @@
       <!-- 要加強的單字 -->
       <section v-if="weakWords.length" class="app-card q-pa-lg">
         <div class="row items-center q-mb-md">
-          <div class="text-h6">🎯 這些單字再練一下</div>
+          <div>
+            <div class="text-h6">🎯 這些單字再練一下</div>
+            <div class="text-muted">
+              共 {{ summary.weak.length }} 個 · 連續答對 {{ MASTERED_STREAK }} 次就過關
+            </div>
+          </div>
           <q-space />
-          <q-btn flat color="primary" label="去測驗" icon-right="arrow_forward" to="/quiz" />
+          <div class="row items-center">
+            <q-btn flat color="primary" label="錯字本測驗" to="/quiz?mode=mistakes" />
+            <q-btn flat color="primary" label="看錯字卡" to="/review?mode=mistakes" />
+          </div>
         </div>
         <div class="row q-gutter-sm">
           <button
@@ -111,7 +119,12 @@
 </template>
 
 <script setup lang="ts">
-import { getProgressSummary, getTodayProgress, WordPronunciation } from 'src/modules/Vocabulary';
+import {
+  getProgressSummary,
+  getTodayProgress,
+  MASTERED_STREAK,
+  WordPronunciation,
+} from 'src/modules/Vocabulary';
 import { DAILY_BONUS_ENERGY } from 'src/modules/Adventure/domain/rules';
 import { grantBonusCandies } from 'src/modules/Adventure';
 import { DailyQuestsCard } from 'src/modules/Quests';

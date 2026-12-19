@@ -2,15 +2,32 @@
   <q-btn flat round icon="more_vert" color="grey-8" aria-label="更多選項">
     <q-menu anchor="bottom right" self="top right">
       <q-list style="min-width: 240px">
-        <q-item v-close-popup clickable @click="$emit('changeTopic')">
+        <q-item v-if="!mistakeMode" v-close-popup clickable @click="$emit('changeTopic')">
           <q-item-section avatar><q-icon name="category" color="primary" /></q-item-section>
           <q-item-section>
             <q-item-label>換主題</q-item-label>
             <q-item-label caption>保留所有答題記錄</q-item-label>
           </q-item-section>
         </q-item>
+        <q-item
+          v-close-popup
+          clickable
+          :disable="!mistakeMode && mistakeCount === 0"
+          @click="$emit('toggleMistakes')"
+        >
+          <q-item-section avatar>
+            <q-icon :name="mistakeMode ? 'category' : 'menu_book'" color="primary" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>{{
+              mistakeMode ? '回到主題測驗' : `錯字本（${mistakeCount} 字）`
+            }}</q-item-label>
+            <q-item-label v-if="!mistakeMode" caption>只考答錯過的字</q-item-label>
+          </q-item-section>
+        </q-item>
         <q-separator />
-        <q-item v-close-popup clickable @click="confirmReset = true">
+        <!-- 錯字本模式不提供：清掉記錄會讓整本錯字本消失 -->
+        <q-item v-if="!mistakeMode" v-close-popup clickable @click="confirmReset = true">
           <q-item-section avatar>
             <q-icon name="restart_alt" color="orange-8" />
           </q-item-section>
@@ -70,9 +87,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-/** 測驗頁右上角選單：換主題、重新開始、清除所有記憶（後兩項會先跳確認） */
+/** 測驗頁右上角選單：換主題 / 錯字本切換、重新開始、清除所有記憶（後兩項會先跳確認） */
+defineProps<{ mistakeMode: boolean; mistakeCount: number }>();
+
 const emit = defineEmits<{
-  (e: 'changeTopic' | 'reset' | 'clearAll'): void;
+  (e: 'changeTopic' | 'toggleMistakes' | 'reset' | 'clearAll'): void;
 }>();
 
 const confirmReset = ref(false);

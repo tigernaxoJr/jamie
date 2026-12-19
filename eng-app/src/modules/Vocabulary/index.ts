@@ -2,7 +2,8 @@
  * Vocabulary 模組的公開介面。
  * 其他模組（例如 Games）只透過這裡取用單字、類別與答題記錄，不直接依賴內部結構。
  */
-import type { QuizWord, Word } from './domain';
+import { mistakeWords, type QuizWord, type Word } from './domain';
+import { MASTERED_STREAK } from './domain/practice';
 import { loadQuizWords, topicOf } from './infra/WordBank';
 import { WordMetaStorage } from './infra/WordMetaStorage';
 import { ActivityLog } from './infra/ActivityLog';
@@ -18,7 +19,7 @@ export { DAILY_GOAL, dayKey } from './domain/activity';
 export type { ActivityReport, AnswerSource, DayStat, TodayProgress } from './domain/activity';
 
 export type { Category, QuizWord, Word } from './domain';
-export { practiceWeight } from './domain/practice';
+export { MASTERED_STREAK, practiceWeight } from './domain/practice';
 import Categories from './infra/Category';
 
 export { Categories };
@@ -30,8 +31,9 @@ export { baseAnswer, isCorrectAnswer, letterCount } from './domain/answers';
 export const getWordsByCategories = (categoryIds: string[]): QuizWord[] =>
   loadQuizWords(new Set(categoryIds));
 
-/** 連續答對幾次算「熟練」 */
-export const MASTERED_STREAK = 3;
+const loadAllQuizWords = (): QuizWord[] => loadQuizWords(new Set(Categories.map((c) => c.id)));
+
+export const getMistakeWords = (): QuizWord[] => mistakeWords(loadAllQuizWords());
 
 export interface ProgressSummary {
   /** 題庫單字總數 */
@@ -40,7 +42,7 @@ export interface ProgressSummary {
   practiced: number;
   /** 連續答對達 MASTERED_STREAK 次 */
   mastered: number;
-  /** 最近一次答錯的單字，連續答錯越多越前面 */
+  /** 曾答錯且尚未連續答對達 MASTERED_STREAK 次的錯字本單字 */
   weak: Word[];
 }
 
@@ -58,7 +60,8 @@ export const getMasteredCount = (levelId: string): number => {
 /** 整體學習進度（涵蓋所有類別） */
 export const getProgressSummary = (): ProgressSummary => {
   const seen = new Set<string>();
-  const words = loadQuizWords(new Set(Categories.map((c) => c.id))).filter((w) => {
+  const allWords = loadAllQuizWords();
+  const words = allWords.filter((w) => {
     const key = w.english.toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
@@ -69,13 +72,7 @@ export const getProgressSummary = (): ProgressSummary => {
     total: words.length,
     practiced: practiced.length,
     mastered: words.filter((w) => w.correctRec.consecutive >= MASTERED_STREAK).length,
-    weak: practiced
-      .filter((w) => w.errorRec.consecutive > 0)
-      .sort(
-        (a, b) =>
-          b.errorRec.consecutive - a.errorRec.consecutive ||
-          b.errorRec.lastTime - a.errorRec.lastTime,
-      ),
+    weak: mistakeWords(allWords),
   };
 };
 
@@ -105,7 +102,7 @@ export const getActivityReport = (days = 7): ActivityReport =>
 /** 由英文字查中文（同一個字有多個意思時以「、」合併），報告顯示用 */
 export const chineseOf = (english: string): string => {
   const key = english.toLowerCase();
-  const meanings = loadQuizWords(new Set(Categories.map((c) => c.id)))
+  const meanings = loadAllQuizWords()
     .filter((w) => w.english.toLowerCase() === key)
     .map((w) => w.chinese);
   return [...new Set(meanings)].join('、');

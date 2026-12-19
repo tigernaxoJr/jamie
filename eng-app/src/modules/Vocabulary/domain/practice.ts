@@ -1,7 +1,7 @@
 import type { AnswerRecords } from './QuizWord';
 
-/** 連續答對幾次算熟練（與 MASTERED_STREAK 相同） */
-const MASTERED = 3;
+/** 連續答對幾次算熟練 */
+export const MASTERED_STREAK = 3;
 /** 最近答錯的字，這段時間內權重加倍（毫秒） */
 const RECENT_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -17,7 +17,7 @@ export const practiceWeight = (rec: AnswerRecords, now = Date.now()): number => 
     const recent = now - errorRec.lastTime < RECENT_MS ? 1 : 0;
     return Math.min(4, 1 + errorRec.consecutive + recent);
   }
-  if (correctRec.consecutive >= MASTERED) return 1;
+  if (correctRec.consecutive >= MASTERED_STREAK) return 1;
   if (errorRec.count + correctRec.count === 0) return 2;
   // 答對過但還不熟，之前錯過的多給一點
   return errorRec.count > 0 ? 2 : 1;
