@@ -1,51 +1,43 @@
 <template>
   <q-page padding>
     <div class="page-container page-container--narrow">
+      <PageTitle
+        :emoji="isMistakeMode ? '📕' : '✏️'"
+        :title="isMistakeMode ? '錯字本' : '單字測驗'"
+        :subtitle="subtitle"
+      >
+        <template v-if="!isSelectingCategory" #actions>
+          <QuizActionsMenu
+            :mistake-mode="isMistakeMode"
+            @change-topic="openCategorySelection"
+            @reset="handleResetQuiz"
+            @clear-all="handleClearMemory"
+          />
+        </template>
+      </PageTitle>
+      <MistakeModeTabs
+        class="q-mb-lg"
+        :mode="mode"
+        :count="mistakeCount"
+        topics-label="✏️ 主題測驗"
+        mistakes-label="📕 錯字本"
+        @select="selectMode"
+      />
+
       <!-- 選擇類別 -->
-      <template v-if="isSelectingCategory">
-        <PageTitle emoji="✏️" title="單字測驗" subtitle="看中文，拼出英文單字" />
-        <div class="app-card q-pa-lg">
-          <CategorySelector
-            v-model="tempSelectedCategories"
-            :categories="store.categoryOptions"
-            confirm-label="開始測驗"
-            @confirm="confirmCategorySelection"
-          >
-            <template #title>選擇測驗主題</template>
-          </CategorySelector>
-        </div>
-        <q-btn
-          class="btn-3d full-width q-mt-md"
-          color="primary"
-          :label="`📕 錯字本測驗（${mistakeCount} 字）`"
-          :disable="mistakeCount === 0"
-          @click="toggleMistakeMode"
-        />
-      </template>
+      <div v-if="isSelectingCategory" class="app-card q-pa-lg">
+        <CategorySelector
+          v-model="tempSelectedCategories"
+          :categories="store.categoryOptions"
+          confirm-label="開始測驗"
+          @confirm="confirmCategorySelection"
+        >
+          <template #title>選擇測驗主題</template>
+        </CategorySelector>
+      </div>
 
       <!-- 測驗 -->
       <template v-else>
-        <PageTitle
-          :emoji="isMistakeMode ? '📕' : '✏️'"
-          :title="isMistakeMode ? '錯字本' : '單字測驗'"
-          :subtitle="
-            isMistakeMode
-              ? `還有 ${mistakeCount} 個字 · 連續答對 ${MASTERED_STREAK} 次就過關`
-              : `這一輪共 ${store.meta.count} 個單字`
-          "
-        >
-          <template #actions>
-            <QuizActionsMenu
-              :mistake-mode="isMistakeMode"
-              :mistake-count="mistakeCount"
-              @change-topic="openCategorySelection"
-              @toggle-mistakes="toggleMistakeMode"
-              @reset="handleResetQuiz"
-              @clear-all="handleClearMemory"
-            />
-          </template>
-        </PageTitle>
-
         <div
           class="app-card quiz-card q-pa-lg"
           :class="{ 'quiz-card--correct': correctAns, 'quiz-card--wrong': errorAns }"
@@ -82,6 +74,12 @@
               :word="currentWord.english"
               :goal-reached="goalJustReached"
             />
+            <div
+              v-if="errorAns && !isMistakeMode"
+              class="text-center text-caption text-muted q-mt-sm"
+            >
+              📕 已收進錯字本
+            </div>
             <div
               v-if="mistakeJustMastered"
               role="status"
@@ -159,14 +157,16 @@ import HintButtons from './QuizPage/HintButtons.vue';
 import QuizActionsMenu from './QuizPage/QuizActionsMenu.vue';
 import StatWordsDialog from './QuizPage/StatWordsDialog.vue';
 import CategorySelector from './CategorySelector.vue';
+import MistakeModeTabs from './MistakeModeTabs.vue';
 
 const quizService = new WordQuizService();
 const answer = ref<string>('');
 const store = useQuizStore();
 const route = useRoute();
 const router = useRouter();
-const isMistakeMode = computed(() => store.mode === 'mistakes');
-const topicMistakeCount = ref(0);
+const mode = computed(() => (route.query.mode === 'mistakes' ? 'mistakes' : 'topics'));
+const isMistakeMode = computed(() => mode.value === 'mistakes');
+const topicMistakeCount = ref(getMistakeWords().length);
 const mistakeCount = computed(() =>
   isMistakeMode.value ? store.words.filter(isMistake).length : topicMistakeCount.value,
 );
@@ -179,8 +179,16 @@ const inputEl = ref<HTMLInputElement | null>(null);
 const goalJustReached = ref(false);
 const mistakeJustMastered = ref(false);
 
-const toggleMistakeMode = () => {
-  void router.push(isMistakeMode.value ? '/quiz' : '/quiz?mode=mistakes');
+const subtitle = computed(() => {
+  if (isMistakeMode.value) {
+    return `還有 ${mistakeCount.value} 個字 · 連續答對 ${MASTERED_STREAK} 次就過關`;
+  }
+  return isSelectingCategory.value ? '看中文，拼出英文單字' : `這一輪共 ${store.meta.count} 個單字`;
+});
+
+const selectMode = (nextMode: typeof mode.value) => {
+  if (nextMode === mode.value) return;
+  void router.push(nextMode === 'mistakes' ? '/quiz?mode=mistakes' : '/quiz');
 };
 
 // Category Selection
@@ -217,7 +225,7 @@ const currentCategoryInfo = computed(() => {
   return category.name;
 });
 
-const nextQuestion = () => {
+const nextQuestion = (focusInput = true) => {
   if (isMistakeMode.value) store.reloadWords();
   else topicMistakeCount.value = getMistakeWords().length;
   goalJustReached.value = false;
@@ -233,7 +241,7 @@ const nextQuestion = () => {
   showHint.value = false;
   showLength.value = false;
   showAnswer.value = false;
-  void nextTick(() => inputEl.value?.focus());
+  if (focusInput) void nextTick(() => inputEl.value?.focus());
 };
 const answerChecked = ref<boolean>(false);
 const correctAns = ref<boolean>(false);
@@ -272,16 +280,16 @@ const checkAnswer = () => {
 /** 點統計數字時要列出的單字類型，null = 不顯示 */
 const statType = ref<string | null>(null);
 
-const syncRouteMode = () => {
-  store.setMode(route.query.mode === 'mistakes' ? 'mistakes' : 'topics');
+const syncRouteMode = (focusInput: boolean) => {
+  store.setMode(mode.value);
   statType.value = null;
   isSelectingCategory.value = false;
   if (!isMistakeMode.value && store.words.length === 0) openCategorySelection();
-  nextQuestion();
+  nextQuestion(focusInput);
 };
 
-onMounted(syncRouteMode);
-watch(() => route.query.mode, syncRouteMode);
+onMounted(() => syncRouteMode(true));
+watch(mode, () => syncRouteMode(false));
 
 // 重新開始（清除當前題庫記錄）
 const handleResetQuiz = () => {

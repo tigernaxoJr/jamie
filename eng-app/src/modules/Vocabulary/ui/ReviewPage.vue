@@ -1,9 +1,29 @@
 <template>
   <q-page padding>
-    <!-- 選擇類別 -->
-    <div v-if="!isReviewing" class="page-container page-container--narrow">
-      <PageTitle emoji="📖" title="單字複習" subtitle="翻翻單字卡，先看再想" />
-      <div class="app-card q-pa-lg">
+    <div class="page-container" :class="{ 'page-container--narrow': !isReviewing }">
+      <PageTitle
+        emoji="📖"
+        :title="isMistakeMode ? '錯字卡' : '單字複習'"
+        :subtitle="
+          isReviewing
+            ? `${reviewWords.length} 張單字卡 · 已翻開 ${revealedWords.size} 張`
+            : '翻翻單字卡，先看再想'
+        "
+      >
+        <template v-if="isReviewing && !isMistakeMode" #actions>
+          <q-btn flat color="primary" icon="category" label="換主題" @click="changeTopic" />
+        </template>
+      </PageTitle>
+      <MistakeModeTabs
+        class="q-mb-lg"
+        :mode="mode"
+        :count="mistakeWords.length"
+        topics-label="📖 主題單字卡"
+        mistakes-label="📕 錯字卡"
+        @select="selectMode"
+      />
+
+      <div v-if="!isReviewing" class="app-card q-pa-lg">
         <CategorySelector
           v-model="selectedCategories"
           :categories="Categories"
@@ -13,86 +33,71 @@
           <template #title>選擇複習主題</template>
         </CategorySelector>
       </div>
-      <q-btn
-        class="btn-3d full-width q-mt-md"
-        color="primary"
-        :label="`📕 只翻錯字本（${mistakeWords.length} 字）`"
-        :disable="mistakeWords.length === 0"
-        to="/review?mode=mistakes"
-      />
-    </div>
-
-    <!-- 單字卡 -->
-    <div v-else class="page-container">
-      <PageTitle
-        emoji="📖"
-        :title="isMistakeMode ? '錯字卡' : '單字複習'"
-        :subtitle="`${reviewWords.length} 張單字卡 · 已翻開 ${revealedWords.size} 張`"
-      >
-        <template #actions>
-          <q-btn flat color="primary" icon="category" label="換主題" @click="changeTopic" />
-        </template>
-      </PageTitle>
-
-      <div v-if="isMistakeMode && !reviewWords.length" class="app-card q-pa-lg text-center">
-        🎉 錯字本是空的
-      </div>
-      <div v-else class="toolbar app-card q-pa-sm q-mb-lg row items-center q-gutter-sm">
-        <q-btn-toggle
-          v-model="reviewMode"
-          rounded
-          unelevated
-          toggle-color="primary"
-          color="grey-2"
-          text-color="grey-8"
-          :options="[
-            { label: '看中文想英文', value: 'ch-en' },
-            { label: '看英文想中文', value: 'en-ch' },
-          ]"
-        />
-        <q-space />
-        <q-btn flat color="grey-8" icon="shuffle" label="洗牌" @click="shuffleWords" />
-        <q-btn
-          flat
-          color="grey-8"
-          :icon="allRevealed ? 'visibility_off' : 'visibility'"
-          :label="allRevealed ? '全部蓋上' : '全部翻開'"
-          @click="toggleAll"
-        />
-      </div>
-
-      <div class="cards">
-        <div
-          v-for="word in reviewWords"
-          :key="word.id"
-          role="button"
-          tabindex="0"
-          class="flash"
-          :class="{ 'flash--open': isRevealed(word.id) }"
-          :aria-pressed="isRevealed(word.id)"
-          @click="toggleReveal(word.id)"
-          @keydown.enter.prevent="toggleReveal(word.id)"
-          @keydown.space.prevent="toggleReveal(word.id)"
-        >
-          <span class="flash__inner">
-            <span class="flash__face flash__front">
-              <span class="flash__text">
-                {{ reviewMode === 'en-ch' ? word.english : word.chinese }}
-              </span>
-              <span class="flash__tap"> <q-icon name="touch_app" size="16px" /> 點一下翻面 </span>
-            </span>
-            <span class="flash__face flash__back">
-              <span class="flash__question">
-                {{ reviewMode === 'en-ch' ? word.english : word.chinese }}
-              </span>
-              <span class="flash__text flash__answer">
-                {{ reviewMode === 'en-ch' ? word.chinese : word.english }}
-              </span>
-              <SpeechStrip :word="word.english" />
-            </span>
-          </span>
+      <div v-else-if="isMistakeMode && !reviewWords.length" class="app-card text-center q-pa-lg">
+        <div class="q-py-lg">
+          <div style="font-size: 3rem">🎉</div>
+          <div class="text-h6 q-mt-sm">錯字本是空的</div>
+          <div class="text-muted q-mt-xs">答錯的字會自動收進來</div>
         </div>
       </div>
+      <template v-else>
+        <div class="toolbar app-card q-pa-sm q-mb-lg row items-center q-gutter-sm">
+          <q-btn-toggle
+            v-model="reviewMode"
+            rounded
+            unelevated
+            toggle-color="primary"
+            color="grey-2"
+            text-color="grey-8"
+            :options="[
+              { label: '看中文想英文', value: 'ch-en' },
+              { label: '看英文想中文', value: 'en-ch' },
+            ]"
+          />
+          <q-space />
+          <q-btn flat color="grey-8" icon="shuffle" label="洗牌" @click="shuffleWords" />
+          <q-btn
+            flat
+            color="grey-8"
+            :icon="allRevealed ? 'visibility_off' : 'visibility'"
+            :label="allRevealed ? '全部蓋上' : '全部翻開'"
+            @click="toggleAll"
+          />
+        </div>
+
+        <div class="cards">
+          <div
+            v-for="word in reviewWords"
+            :key="word.id"
+            role="button"
+            tabindex="0"
+            class="flash"
+            :class="{ 'flash--open': isRevealed(word.id) }"
+            :aria-pressed="isRevealed(word.id)"
+            @click="toggleReveal(word.id)"
+            @keydown.enter.prevent="toggleReveal(word.id)"
+            @keydown.space.prevent="toggleReveal(word.id)"
+          >
+            <span class="flash__inner">
+              <span class="flash__face flash__front">
+                <span class="flash__text">
+                  {{ reviewMode === 'en-ch' ? word.english : word.chinese }}
+                </span>
+                <span class="flash__tap"> <q-icon name="touch_app" size="16px" /> 點一下翻面 </span>
+              </span>
+              <span class="flash__face flash__back">
+                <span class="flash__question">
+                  {{ reviewMode === 'en-ch' ? word.english : word.chinese }}
+                </span>
+                <span class="flash__text flash__answer">
+                  {{ reviewMode === 'en-ch' ? word.chinese : word.english }}
+                </span>
+                <SpeechStrip :word="word.english" />
+              </span>
+            </span>
+          </div>
+        </div>
+      </template>
     </div>
   </q-page>
 </template>
@@ -107,16 +112,23 @@ import { getMistakeWords, getWordsByCategories } from '../index';
 import type { QuizWord } from '../domain';
 import SpeechStrip from './QuizPage/SpeechStrip.vue';
 import CategorySelector from './CategorySelector.vue';
+import MistakeModeTabs from './MistakeModeTabs.vue';
 
 const isReviewing = ref(false);
 const route = useRoute();
 const router = useRouter();
-const isMistakeMode = computed(() => route.query.mode === 'mistakes');
+const mode = computed(() => (route.query.mode === 'mistakes' ? 'mistakes' : 'topics'));
+const isMistakeMode = computed(() => mode.value === 'mistakes');
 const mistakeWords = ref<QuizWord[]>([]);
 const selectedCategories = useLocalStorage<string[]>('review-selected-categories', []);
 const reviewWords = ref<QuizWord[]>([]);
 const reviewMode = ref<'en-ch' | 'ch-en'>('ch-en');
 const revealedWords = ref(new Set<number>());
+
+const selectMode = (nextMode: typeof mode.value) => {
+  if (nextMode === mode.value) return;
+  void router.push(nextMode === 'mistakes' ? '/review?mode=mistakes' : '/review');
+};
 
 const startReview = () => {
   reviewWords.value = isMistakeMode.value
