@@ -1,5 +1,5 @@
 <template>
-  <div class="page-title row items-center q-mb-lg">
+  <div class="page-title row items-center q-mb-lg" :class="{ 'page-title--inline': inlineActions }">
     <q-btn
       v-if="back"
       flat
@@ -22,7 +22,13 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ title: string; subtitle?: string; emoji?: string; back?: string }>();
+defineProps<{
+  title: string;
+  subtitle?: string;
+  emoji?: string;
+  back?: string;
+  inlineActions?: boolean;
+}>();
 </script>
 
 <style scoped>
@@ -48,9 +54,12 @@ defineProps<{ title: string; subtitle?: string; emoji?: string; back?: string }>
   min-width: 9rem;
 }
 @media (max-width: 599px) {
-  .page-title__actions {
+  .page-title:not(.page-title--inline) .page-title__actions {
     flex: 1 0 100%;
     margin-top: 10px;
+  }
+  .page-title--inline .page-title__main {
+    min-width: 0;
   }
   .page-title__actions > :deep(.q-btn:last-child) {
     margin-right: 0;

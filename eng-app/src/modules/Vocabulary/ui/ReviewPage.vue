@@ -28,6 +28,7 @@
           v-model="selectedCategories"
           :categories="Categories"
           confirm-label="開始複習"
+          sticky-confirm
           @confirm="startReview"
         >
           <template #title>選擇複習主題</template>
@@ -41,9 +42,10 @@
         </div>
       </div>
       <template v-else>
-        <div class="toolbar app-card q-pa-sm q-mb-lg row items-center q-gutter-sm">
+        <div class="toolbar app-card q-pa-sm q-mb-lg">
           <q-btn-toggle
             v-model="reviewMode"
+            class="toolbar__mode"
             rounded
             unelevated
             toggle-color="primary"
@@ -54,7 +56,7 @@
               { label: '看英文想中文', value: 'en-ch' },
             ]"
           />
-          <q-space />
+          <q-space class="toolbar__space" />
           <q-btn flat color="grey-8" icon="shuffle" label="洗牌" @click="shuffleWords" />
           <q-btn
             flat
@@ -65,7 +67,7 @@
           />
         </div>
 
-        <div class="cards">
+        <div class="cards" :class="{ 'cards--mistakes': isMistakeMode }">
           <div
             v-for="word in reviewWords"
             :key="word.id"
@@ -93,9 +95,22 @@
                   {{ reviewMode === 'en-ch' ? word.chinese : word.english }}
                 </span>
                 <SpeechStrip :word="word.english" />
+                <MasteryProgress
+                  v-if="isMistakeMode"
+                  :streak="word.correctRec.consecutive"
+                  compact
+                />
               </span>
             </span>
           </div>
+        </div>
+        <div v-if="isMistakeMode" class="app-card q-pa-md q-mt-lg text-center">
+          <q-btn
+            class="btn-3d"
+            color="primary"
+            label="看完了嗎？去錯字本測驗"
+            to="/quiz?mode=mistakes"
+          />
         </div>
       </template>
     </div>
@@ -113,6 +128,7 @@ import type { QuizWord } from '../domain';
 import SpeechStrip from './QuizPage/SpeechStrip.vue';
 import CategorySelector from './CategorySelector.vue';
 import MistakeModeTabs from './MistakeModeTabs.vue';
+import MasteryProgress from './MasteryProgress.vue';
 
 const isReviewing = ref(false);
 const route = useRoute();
@@ -188,6 +204,11 @@ watch(reviewMode, () => {
 </script>
 
 <style scoped lang="scss">
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -199,6 +220,9 @@ watch(reviewMode, () => {
   cursor: pointer;
   border-radius: var(--app-radius);
   outline-offset: 4px;
+}
+.cards--mistakes .flash {
+  height: 215px;
 }
 .flash__inner {
   position: relative;
@@ -255,12 +279,27 @@ watch(reviewMode, () => {
   color: #a9b4c0;
 }
 @media (max-width: 599px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .toolbar__mode {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .toolbar__space {
+    display: none;
+  }
   .cards {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
   .flash {
     height: 140px;
+  }
+  .cards--mistakes .flash {
+    height: 195px;
   }
   .flash__text {
     font-size: 1.2rem;

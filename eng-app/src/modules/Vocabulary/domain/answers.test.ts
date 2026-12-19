@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptedAnswers, baseAnswer, isCorrectAnswer, letterCount } from './answers';
+import { acceptedAnswers, baseAnswer, isCorrectAnswer, letterCount, spellingDiff } from './answers';
 
 describe('baseAnswer', () => {
   it('去掉括號補充', () => {
@@ -42,5 +42,63 @@ describe('letterCount', () => {
     expect(letterCount('shoe(s)')).toBe(4);
     expect(letterCount('post office')).toBe(10);
     expect(letterCount('Mr.')).toBe(2);
+  });
+});
+
+describe('spellingDiff', () => {
+  it('標出打錯的位置，只列出正確拼法', () => {
+    expect(spellingDiff('onw', 'one')).toEqual([
+      { char: 'o', status: 'ok' },
+      { char: 'n', status: 'ok' },
+      { char: 'e', status: 'missing' },
+    ]);
+  });
+
+  it('用最長共同子序列對齊漏掉的重複字母', () => {
+    expect(spellingDiff('aple', 'apple').map(({ status }) => status)).toEqual([
+      'ok',
+      'ok',
+      'missing',
+      'ok',
+      'ok',
+    ]);
+    expect(spellingDiff('apple', 'zapple').map(({ status }) => status)).toEqual([
+      'missing',
+      'ok',
+      'ok',
+      'ok',
+      'ok',
+      'ok',
+    ]);
+  });
+
+  it('完全拼錯時，每個正確字母都標成缺少', () => {
+    expect(spellingDiff('xyz', 'one').map(({ status }) => status)).toEqual([
+      'missing',
+      'missing',
+      'missing',
+    ]);
+  });
+
+  it('忽略大小寫，以不含括號的主要拼法為準，標點照原樣保留', () => {
+    expect(spellingDiff('mR', 'Mr. (Mister)')).toEqual([
+      { char: 'M', status: 'ok' },
+      { char: 'r', status: 'ok' },
+      { char: '.', status: 'gap' },
+    ]);
+  });
+
+  it('多個字的答案保留空白，只比對字母', () => {
+    expect(spellingDiff('icecrem', 'ice cream').map(({ status }) => status)).toEqual([
+      'ok',
+      'ok',
+      'ok',
+      'gap',
+      'ok',
+      'ok',
+      'ok',
+      'missing',
+      'ok',
+    ]);
   });
 });

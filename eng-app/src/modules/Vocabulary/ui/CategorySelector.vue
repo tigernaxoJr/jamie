@@ -21,7 +21,7 @@
       />
     </div>
 
-    <div class="levels">
+    <div class="levels" :class="{ 'levels--page-scroll': stickyConfirm }">
       <div
         v-for="(parent, idx) in parentCategories"
         :key="parent.id"
@@ -67,15 +67,17 @@
       </div>
     </div>
 
-    <q-btn
-      class="btn-3d full-width q-mt-lg"
-      size="lg"
-      color="primary"
-      icon="play_arrow"
-      :label="confirmLabel"
-      :disable="modelValue.length === 0"
-      @click="emit('confirm')"
-    />
+    <div :class="stickyConfirm ? 'category-confirm' : 'q-mt-lg'">
+      <q-btn
+        class="btn-3d full-width"
+        size="lg"
+        color="primary"
+        icon="play_arrow"
+        :label="confirmLabel"
+        :disable="modelValue.length === 0"
+        @click="emit('confirm')"
+      />
+    </div>
   </div>
 </template>
 
@@ -87,6 +89,7 @@ const props = defineProps<{
   modelValue: string[];
   categories: Category[];
   confirmLabel?: string;
+  stickyConfirm?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -94,7 +97,12 @@ const emit = defineEmits<{
   (e: 'confirm'): void;
 }>();
 
-const confirmLabel = computed(() => props.confirmLabel || '開始');
+const confirmLabel = computed(() => {
+  const label = props.confirmLabel || '開始';
+  if (!props.stickyConfirm) return label;
+  const count = props.modelValue.length;
+  return count ? `${label}（${count} 個主題）` : '先選一個主題';
+});
 
 const LEVEL_COLORS = [
   '#1677d2',
@@ -163,6 +171,23 @@ const toggleParent = (parentId: string) => {
   flex-direction: column;
   gap: 10px;
   padding: 4px;
+}
+.levels--page-scroll {
+  max-height: none;
+  overflow: visible;
+  padding-bottom: 12px;
+}
+.category-confirm {
+  position: sticky;
+  bottom: 16px;
+  z-index: 1;
+  padding: 12px 0 6px;
+  background: linear-gradient(to bottom, transparent, #fff 35%);
+}
+@media (max-width: 1023px) {
+  .category-confirm {
+    bottom: calc(61px + env(safe-area-inset-bottom, 0px));
+  }
 }
 .level {
   /* 捲動區是 flex 直排，不加這行卡片會被壓扁到放得下為止 */

@@ -42,3 +42,44 @@ export const isCorrectAnswer = (input: string, english: string): boolean => {
 /** 主要答案的字母數（不含空白、標點） */
 export const letterCount = (english: string): number =>
   baseAnswer(english).replace(/[^a-z]/gi, '').length;
+
+export type SpellingMark = { char: string; status: 'ok' | 'missing' | 'gap' };
+
+/**
+ * 以最長共同子序列對齊主要答案的字母，保留正確拼法的大小寫。
+ * 空白、撇號等非字母照原樣保留（status 'gap'），例如 ice cream、o'clock。
+ */
+export const spellingDiff = (answer: string, correct: string): SpellingMark[] => {
+  const full = [...baseAnswer(correct)];
+  const expected = full.filter((c) => /\p{L}/u.test(c));
+  const typed = answer.toLowerCase().match(/\p{L}/gu) ?? [];
+  const rows = expected.map(() => new Uint32Array(typed.length + 1));
+  const score = (i: number, j: number) => rows[i]?.[j] ?? 0;
+
+  // 每一格記錄兩邊從該位置開始最多能對齊幾個字母。
+  for (let i = expected.length - 1; i >= 0; i--) {
+    const row = rows[i];
+    if (!row) continue;
+    for (let j = typed.length - 1; j >= 0; j--) {
+      row[j] =
+        expected[i]?.toLowerCase() === typed[j]
+          ? 1 + score(i + 1, j + 1)
+          : Math.max(score(i + 1, j), score(i, j + 1));
+    }
+  }
+
+  let i = 0;
+  let j = 0;
+  return full.map((char): SpellingMark => {
+    if (!/\p{L}/u.test(char)) return { char, status: 'gap' };
+    const letter = char.toLowerCase();
+    // 能維持最佳對齊時，優先略過使用者多打或打錯的字母。
+    while (j < typed.length && letter !== typed[j] && score(i, j + 1) === score(i, j)) j++;
+    i++;
+    if (j < typed.length && letter === typed[j]) {
+      j++;
+      return { char, status: 'ok' };
+    }
+    return { char, status: 'missing' };
+  });
+};

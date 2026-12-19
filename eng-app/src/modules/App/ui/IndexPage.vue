@@ -43,10 +43,15 @@
             <div class="stat__value">⭐ {{ summary.mastered }}</div>
             <div class="stat__label">已熟練</div>
           </div>
-          <div class="stat">
+          <component
+            :is="summary.weak.length ? RouterLink : 'div'"
+            class="stat"
+            :class="{ 'stat--link': summary.weak.length }"
+            v-bind="summary.weak.length ? { to: '/quiz?mode=mistakes' } : {}"
+          >
             <div class="stat__value">{{ summary.weak.length }}</div>
-            <div class="stat__label">要加油</div>
-          </div>
+            <div class="stat__label">錯字本</div>
+          </component>
         </div>
 
         <div class="q-mt-md">
@@ -63,6 +68,35 @@
             rounded
             class="q-mt-xs hero__bar"
           />
+        </div>
+      </section>
+
+      <section v-if="weakWords.length" class="app-card q-pa-lg q-mb-lg">
+        <div class="mistakes-header q-mb-md">
+          <div>
+            <div class="text-h6">📕 錯字本</div>
+            <div class="text-muted">
+              共 {{ summary.weak.length }} 個 · 連續答對 {{ MASTERED_STREAK }} 次就過關
+            </div>
+          </div>
+          <div class="mistakes-actions">
+            <q-btn class="btn-3d" color="primary" label="錯字本測驗" to="/quiz?mode=mistakes" />
+            <q-btn outline color="primary" label="看錯字卡" to="/review?mode=mistakes" />
+          </div>
+        </div>
+        <div class="row q-gutter-sm">
+          <button
+            v-for="w in weakWords"
+            :key="w.english"
+            type="button"
+            class="weak-chip"
+            :title="`聽 ${w.english} 的發音`"
+            @click="WordPronunciation(w.english)"
+          >
+            <b>{{ w.english }}</b>
+            <span class="text-muted">{{ w.chinese }}</span>
+            <q-icon name="volume_up" size="18px" color="primary" />
+          </button>
         </div>
       </section>
 
@@ -83,42 +117,12 @@
           </div>
         </router-link>
       </section>
-
-      <!-- 要加強的單字 -->
-      <section v-if="weakWords.length" class="app-card q-pa-lg">
-        <div class="row items-center q-mb-md">
-          <div>
-            <div class="text-h6">🎯 這些單字再練一下</div>
-            <div class="text-muted">
-              共 {{ summary.weak.length }} 個 · 連續答對 {{ MASTERED_STREAK }} 次就過關
-            </div>
-          </div>
-          <q-space />
-          <div class="row items-center">
-            <q-btn flat color="primary" label="錯字本測驗" to="/quiz?mode=mistakes" />
-            <q-btn flat color="primary" label="看錯字卡" to="/review?mode=mistakes" />
-          </div>
-        </div>
-        <div class="row q-gutter-sm">
-          <button
-            v-for="w in weakWords"
-            :key="w.english"
-            type="button"
-            class="weak-chip"
-            :title="`聽 ${w.english} 的發音`"
-            @click="WordPronunciation(w.english)"
-          >
-            <b>{{ w.english }}</b>
-            <span class="text-muted">{{ w.chinese }}</span>
-            <q-icon name="volume_up" size="18px" color="primary" />
-          </button>
-        </div>
-      </section>
     </div>
   </q-page>
 </template>
 
 <script setup lang="ts">
+import { RouterLink } from 'vue-router';
 import {
   getProgressSummary,
   getTodayProgress,
@@ -227,6 +231,36 @@ const actions = [
   font-weight: 700;
   opacity: 0.9;
 }
+.stat--link {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+}
+.mistakes-header,
+.mistakes-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+.mistakes-header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.mistakes-actions {
+  padding-bottom: 5px;
+}
+.mistakes-actions .q-btn {
+  border-radius: 16px;
+}
 .actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -264,6 +298,11 @@ const actions = [
   }
 }
 @media (max-width: 599px) {
+  .mistakes-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
   .hero__hello {
     font-size: 1.5rem;
   }

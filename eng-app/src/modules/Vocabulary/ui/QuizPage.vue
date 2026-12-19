@@ -5,6 +5,7 @@
         :emoji="isMistakeMode ? '📕' : '✏️'"
         :title="isMistakeMode ? '錯字本' : '單字測驗'"
         :subtitle="subtitle"
+        inline-actions
       >
         <template v-if="!isSelectingCategory" #actions>
           <QuizActionsMenu
@@ -30,6 +31,7 @@
           v-model="tempSelectedCategories"
           :categories="store.categoryOptions"
           confirm-label="開始測驗"
+          sticky-confirm
           @confirm="confirmCategorySelection"
         >
           <template #title>選擇測驗主題</template>
@@ -47,6 +49,9 @@
               <span class="pill">{{ currentCategoryInfo }}</span>
             </div>
             <div class="question">{{ currentWord.chinese }}</div>
+            <div v-if="isMistakeMode" class="text-center q-mb-md">
+              <MasteryProgress :streak="currentWord.correctRec.consecutive" />
+            </div>
 
             <!-- 提示 -->
             <HintButtons
@@ -73,6 +78,7 @@
               :result="correctAns ? 'correct' : errorAns ? 'wrong' : 'hinted'"
               :word="currentWord.english"
               :goal-reached="goalJustReached"
+              :answer="answer"
             />
             <div
               v-if="errorAns && !isMistakeMode"
@@ -85,7 +91,11 @@
               role="status"
               class="text-center text-weight-bold q-mt-sm"
             >
-              🎉 {{ currentWord.english }} 過關，移出錯字本！
+              {{
+                mistakeCount === 0
+                  ? '🎉 錯字本全部過關！'
+                  : `🎉 ${currentWord.english} 過關，移出錯字本！`
+              }}
             </div>
 
             <input
@@ -102,11 +112,13 @@
               @keyup.enter="() => (answerChecked ? nextQuestion() : checkAnswer())"
             />
             <q-btn
-              class="btn-3d full-width q-mt-md"
+              class="full-width q-mt-md"
+              :class="{ 'btn-3d': !canSkip }"
               size="lg"
-              :color="answerChecked ? 'secondary' : 'primary'"
-              :icon-right="answerChecked || showAnswer || !answer ? 'arrow_forward' : 'check'"
-              :label="showAnswer || !answer || answerChecked ? '下一題' : '檢查答案'"
+              :outline="canSkip"
+              :color="canSkip ? 'grey-7' : answerChecked ? 'secondary' : 'primary'"
+              :icon-right="canSkip ? 'skip_next' : movesNext ? 'arrow_forward' : 'check'"
+              :label="canSkip ? '跳過' : movesNext ? '下一題' : '檢查答案'"
               @click="() => (answerChecked ? nextQuestion() : checkAnswer())"
             />
           </template>
@@ -158,6 +170,7 @@ import QuizActionsMenu from './QuizPage/QuizActionsMenu.vue';
 import StatWordsDialog from './QuizPage/StatWordsDialog.vue';
 import CategorySelector from './CategorySelector.vue';
 import MistakeModeTabs from './MistakeModeTabs.vue';
+import MasteryProgress from './MasteryProgress.vue';
 
 const quizService = new WordQuizService();
 const answer = ref<string>('');
@@ -181,7 +194,9 @@ const mistakeJustMastered = ref(false);
 
 const subtitle = computed(() => {
   if (isMistakeMode.value) {
-    return `還有 ${mistakeCount.value} 個字 · 連續答對 ${MASTERED_STREAK} 次就過關`;
+    return mistakeCount.value === 0
+      ? '目前沒有錯字'
+      : `還有 ${mistakeCount.value} 個字 · 連續答對 ${MASTERED_STREAK} 次就過關`;
   }
   return isSelectingCategory.value ? '看中文，拼出英文單字' : `這一輪共 ${store.meta.count} 個單字`;
 });
@@ -246,6 +261,8 @@ const nextQuestion = (focusInput = true) => {
 const answerChecked = ref<boolean>(false);
 const correctAns = ref<boolean>(false);
 const errorAns = ref<boolean>(false);
+const movesNext = computed(() => answerChecked.value || showAnswer.value);
+const canSkip = computed(() => !movesNext.value && !answer.value.trim());
 //
 const checkAnswer = () => {
   // 沒有輸入答案就下一題
