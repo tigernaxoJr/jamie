@@ -3,7 +3,12 @@
     <div class="text-h5 text-center q-mb-xs">
       <slot name="title">選擇類別</slot>
     </div>
-    <div class="text-center text-muted q-mb-md">點選想練習的主題，可以選很多個</div>
+    <div class="text-center text-muted q-mb-md">
+      <div>點選想練習的主題，可以選很多個</div>
+      <div v-if="showWordPreview">
+        點 <q-icon name="menu_book" color="primary" size="18px" /> 書本看單字
+      </div>
+    </div>
 
     <div class="row items-center q-mb-sm">
       <span class="pill">已選 {{ modelValue.length }} 個主題</span>
@@ -51,18 +56,47 @@
           />
         </div>
         <div v-show="expanded[parent.id]" class="level__body">
-          <button
+          <div v-if="showWordPreview" class="level__preview">
+            <q-btn
+              flat
+              no-caps
+              color="primary"
+              icon="menu_book"
+              label="看整級單字"
+              :aria-label="`看${parent.name}全部單字`"
+              aria-haspopup="dialog"
+              class="level__preview-button"
+              @click="openPreview(parent)"
+            />
+          </div>
+          <div
             v-for="cat in subsOf(parent.id)"
             :key="cat.id"
-            type="button"
-            class="topic"
-            :class="{ 'topic--on': isSelected(cat.id) }"
-            :aria-pressed="isSelected(cat.id)"
-            @click="toggleCategory(cat.id)"
+            class="topic-group"
+            :class="{ 'topic-group--preview': showWordPreview }"
           >
-            <q-icon v-if="isSelected(cat.id)" name="check" size="16px" />
-            {{ cat.name }}
-          </button>
+            <button
+              type="button"
+              class="topic"
+              :class="{ 'topic--on': isSelected(cat.id) }"
+              :aria-pressed="isSelected(cat.id)"
+              @click="toggleCategory(cat.id)"
+            >
+              <q-icon v-if="isSelected(cat.id)" name="check" size="16px" />
+              {{ cat.name }}
+            </button>
+            <q-btn
+              v-if="showWordPreview"
+              flat
+              dense
+              color="primary"
+              icon="menu_book"
+              :aria-label="`看${parent.name}「${cat.name}」單字`"
+              aria-haspopup="dialog"
+              class="topic-preview"
+              @click="openPreview(cat)"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -78,24 +112,41 @@
         @click="emit('confirm')"
       />
     </div>
+
+    <CategoryWordsDialog
+      v-if="previewCategory"
+      v-model="previewOpen"
+      :category="previewCategory"
+      :categories="categories"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { Category } from '../domain';
+import CategoryWordsDialog from './CategoryWordsDialog.vue';
 
 const props = defineProps<{
   modelValue: string[];
   categories: Category[];
   confirmLabel?: string;
   stickyConfirm?: boolean;
+  showWordPreview?: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string[]): void;
   (e: 'confirm'): void;
 }>();
+
+const previewCategory = ref<Category | null>(null);
+const previewOpen = ref(false);
+
+const openPreview = (category: Category) => {
+  previewCategory.value = category;
+  previewOpen.value = true;
+};
 
 const confirmLabel = computed(() => {
   const label = props.confirmLabel || '開始';
@@ -240,6 +291,33 @@ const toggleParent = (parentId: string) => {
   flex-wrap: wrap;
   gap: 8px;
   padding: 0 12px 12px;
+}
+.level__preview {
+  width: 100%;
+}
+.level__preview-button {
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  background: #eff8ff;
+  font-weight: 700;
+}
+.topic-group {
+  display: flex;
+}
+.topic-group--preview .topic {
+  min-height: 44px;
+  padding-inline: 10px;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.topic-preview {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--app-line);
+  border-inline-start: 0;
+  border-radius: 0 999px 999px 0;
+  background: #eff8ff;
 }
 .topic {
   display: inline-flex;

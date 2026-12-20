@@ -1,4 +1,4 @@
-import { QuizWord } from '../../domain';
+import { QuizWord, type Word } from '../../domain';
 import { WordMetaStorage } from '../WordMetaStorage';
 import Cat1 from './Cat1';
 import Cat2 from './Cat2';
@@ -23,6 +23,12 @@ const allNewWords = [
   ...Cat9,
   ...Cat10,
 ];
+
+/** 依題庫順序讀取單字的英中對照。 */
+export const loadWordPreviews = (categoryId: string): Pick<Word, 'id' | 'english' | 'chinese'>[] =>
+  allNewWords.flatMap(({ categories, english, chinese }, id) =>
+    categories.includes(categoryId) ? [{ id, english, chinese }] : [],
+  );
 
 let topicIndex: Map<string, string> | null = null;
 

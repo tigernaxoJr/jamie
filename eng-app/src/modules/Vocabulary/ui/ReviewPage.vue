@@ -29,6 +29,7 @@
           :categories="Categories"
           confirm-label="開始複習"
           sticky-confirm
+          show-word-preview
           @confirm="startReview"
         >
           <template #title>選擇複習主題</template>
