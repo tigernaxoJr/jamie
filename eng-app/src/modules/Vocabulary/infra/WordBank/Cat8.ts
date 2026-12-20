@@ -1,12 +1,15 @@
 import type { NewWord } from '../../domain';
 const c8_1 = [
-  { english: 'can(could)', chinese: '可以' },
-  { english: 'may (might)', chinese: '可能' },
+  { english: 'can', chinese: '可以' },
+  { english: 'could', chinese: '可以 (過去式)' },
+  { english: 'may', chinese: '可能' },
+  { english: 'might', chinese: '可能 (過去式)' },
   { english: 'maybe', chinese: '或許' },
   { english: 'must', chinese: '一定' },
   { english: 'shall', chinese: '將/該' },
   { english: 'should', chinese: '應該' },
-  { english: 'will (would)', chinese: '將會' },
+  { english: 'will', chinese: '將會' },
+  { english: 'would', chinese: '將會 (過去式)' },
   { english: 'each', chinese: '每個' },
   { english: 'both', chinese: '兩者' },
   { english: 'either', chinese: '二者之中一個' },
@@ -21,7 +24,9 @@ const c8_2 = [
 ].map((w) => ({ ...w, categories: ['8_2'] })) as Array<NewWord>;
 
 const c8_3 = [
-  { english: 'it(its, itself)', chinese: '這(東西)' },
+  { english: 'it', chinese: '這(東西)' },
+  { english: 'its', chinese: '它的' },
+  { english: 'itself', chinese: '它自己' },
   { english: 'anything', chinese: '任何東西' },
   { english: 'everything', chinese: '每件東西' },
   { english: 'nothing', chinese: '沒東西/沒事' },
@@ -48,7 +53,8 @@ const c8_5 = [
   { english: 'waitress', chinese: '女服務生' },
   { english: 'writer', chinese: '作家' },
   { english: 'businessman', chinese: '生意人' },
-  { english: 'mailman (mail carrier)', chinese: '郵差' },
+  { english: 'mailman', chinese: '郵差' },
+  { english: 'mail carrier', chinese: '郵差' },
 ].map((w) => ({ ...w, categories: ['8_5'] })) as Array<NewWord>;
 
 const c8_6 = [

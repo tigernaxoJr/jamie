@@ -62,7 +62,8 @@ const c3_6 = [
   { english: 'hat', chinese: '帽子 (通常指全緣、圓形帽子)' },
   { english: 'pants', chinese: '褲子' },
   { english: 'shirt', chinese: '襯衫' },
-  { english: 'shoe(s)', chinese: '鞋子' },
+  { english: 'shoe', chinese: '鞋子' },
+  { english: 'shoes', chinese: '鞋子 (複數)' },
   { english: 'skirt', chinese: '裙子' },
   { english: 'socks', chinese: '襪子' },
   { english: 'band', chinese: '樂團' },
@@ -109,7 +110,7 @@ const c3_8 = [
 ].map((w) => ({ ...w, categories: ['3_8'] })) as Array<NewWord>;
 
 const c3_9 = [
-  { english: 'born', chinese: '新生的' },
+  { english: 'born', chinese: '出生' },
   { english: 'young', chinese: '年輕' },
   { english: 'old', chinese: '老' },
   { english: 'new', chinese: '新' },
@@ -121,7 +122,9 @@ const c3_9 = [
 ].map((w) => ({ ...w, categories: ['3_9'] })) as Array<NewWord>;
 
 const c3_10 = [
-  { english: 'be(was, were)', chinese: '是' },
+  { english: 'be', chinese: '是 (原型)' },
+  { english: 'was', chinese: '是 (過去, 單數)' },
+  { english: 'were', chinese: '是 (過去, 複數/You)' },
   { english: 'wear', chinese: '穿' },
   { english: 'like', chinese: '像' },
   { english: 'love', chinese: '愛' },

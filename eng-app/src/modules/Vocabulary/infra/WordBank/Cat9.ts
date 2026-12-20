@@ -7,7 +7,7 @@ const c9_1 = [
   { english: 'America', chinese: '美國' },
   { english: 'China', chinese: '大陸' },
   { english: 'Taiwan', chinese: '台灣' },
-  { english: 'American', chinese: '美國的/美洲' },
+  { english: 'American', chinese: '美國/美洲' },
   { english: 'Chinese', chinese: '中文' },
   { english: 'English', chinese: '英文' },
   { english: 'foreigner', chinese: '外國人' },
@@ -69,7 +69,7 @@ const c9_4 = [
   { english: 'enjoy', chinese: '享受' },
   { english: 'excuse', chinese: '藉口' },
   { english: 'hope', chinese: '希望' },
-  { english: 'interest', chinese: '興趣/嗜好' },
+  { english: 'interest', chinese: '興趣/喜好' },
   { english: 'kiss', chinese: '親' },
   { english: 'mind', chinese: '介意' },
   { english: 'need', chinese: '需要' },
@@ -81,6 +81,7 @@ const c9_4 = [
 ].map((w) => ({ ...w, categories: ['9_4'] })) as Array<NewWord>;
 
 const c9_5 = [
+  { english: 'born', chinese: '出生' },
   { english: 'burn', chinese: '燒傷' },
   { english: 'celebrate', chinese: '慶祝' },
   { english: 'check', chinese: '檢查' },
@@ -123,7 +124,8 @@ const c9_6 = [
   { english: 'since', chinese: '自從' },
   { english: 'so', chinese: '如此' },
   { english: 'than', chinese: '比' },
-  { english: 'though (although)', chinese: '雖然' },
+  { english: 'though', chinese: '雖然' },
+  { english: 'although', chinese: '雖然' },
   { english: 'until', chinese: '直到' },
   { english: 'with', chinese: '跟' },
   { english: 'without', chinese: '沒有' },

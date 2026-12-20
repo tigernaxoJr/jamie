@@ -43,8 +43,8 @@ const c4 = [
   { english: 'they', chinese: '他們/她們/牠們' },
 ].map((w) => ({ ...w, categories: ['1_4'] })) as Array<NewWord>;
 const c5 = [
-  { english: 'hello', chinese: '哈囉' },
-  { english: 'hi', chinese: '嗨' },
+  { english: 'hello', chinese: '哈囉 (你好)' },
+  { english: 'hi', chinese: '嗨 (你好)' },
   { english: 'home', chinese: '家' },
   { english: 'park', chinese: '公園' },
   { english: 'zoo', chinese: '動物園' },
@@ -99,7 +99,7 @@ const c8 = [
 ].map((w) => ({ ...w, categories: ['1_8'] })) as Array<NewWord>;
 const c9 = [
   { english: 'bee', chinese: '蜜蜂' },
-  { english: 'bird', chinese: '鳥' },
+  { english: 'bird', chinese: '小鳥' },
   { english: 'cat', chinese: '貓' },
   { english: 'dog', chinese: '狗' },
   { english: 'horse', chinese: '馬' },
@@ -115,8 +115,8 @@ const c10 = [
 const c11 = [
   { english: 'be', chinese: '是(原型)' },
   { english: 'am', chinese: '是 (I, 現在)' },
-  { english: 'is', chinese: '是 (單數, 現在)' },
   { english: 'are', chinese: '是 (複數/You, 現在)' },
+  { english: 'is', chinese: '是 (單數, 現在)' },
   { english: 'come', chinese: '來' },
   { english: 'go', chinese: '去' },
   { english: 'see', chinese: '看 (非主動)' },
@@ -124,8 +124,7 @@ const c11 = [
   { english: 'watch', chinese: '觀看 (長時間持續)' }, // bonus
   { english: 'hear', chinese: '聽' },
   { english: 'listen', chinese: '聽 (專注地聽)' }, // bonus
-  // { english: 'speak', chinese: '說' },
-  { english: 'speak', chinese: '說話 (正式/單向)' }, // bonus
+  { english: 'speak', chinese: '說 (正式/單向)' },
   { english: 'say', chinese: '說 (內容)' }, // bonus
   { english: 'tell', chinese: '告訴 (對象)' }, //bonus
   { english: 'talk', chinese: '交談 (聊天)' }, // bonus

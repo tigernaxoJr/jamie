@@ -127,13 +127,16 @@ const c9 = [
 ].map((w) => ({ ...w, categories: ['2_9'] })) as Array<NewWord>;
 
 const c10 = [
-  { english: 'at', chinese: '在, 裡' },
-  { english: 'into', chinese: '裡, 進入/進去' },
+  { english: 'at', chinese: '在' },
+  { english: 'in', chinese: '裡' },
+  { english: 'into', chinese: '進入/進去' },
   { english: 'on', chinese: '在...上' },
   { english: 'out', chinese: '外/出' },
   { english: 'yes', chinese: '是' },
+  { english: 'yeah', chinese: '是' },
   { english: 'no', chinese: '無/沒' },
-  { english: 'not', chinese: '不, 和' },
+  { english: 'not', chinese: '不' },
+  { english: 'and', chinese: '和' },
   { english: 'the', chinese: '定冠詞, 無義' },
   { english: 'these', chinese: '這些' },
   { english: 'those', chinese: '那些' },

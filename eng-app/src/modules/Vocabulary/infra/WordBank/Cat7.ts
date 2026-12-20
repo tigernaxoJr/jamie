@@ -6,9 +6,12 @@ const c7_1 = [
   { english: 'he(him, his, himself)', chinese: '他 (及相關代名詞)' },
   { english: 'she(her, hers, herself)', chinese: '她 (及相關代名詞)' },
   { english: 'they(them, their, theirs, themselves)', chinese: '他們 (及相關代名詞)' },
-  { english: 'anyone (anybody)', chinese: '任何一個' },
-  { english: 'everyone (everybody)', chinese: '每一個人' },
-  { english: 'someone (somebody)', chinese: '某一些' },
+  { english: 'anyone', chinese: '任何一個' },
+  { english: 'anybody', chinese: '任何一個' },
+  { english: 'everyone', chinese: '每一個人' },
+  { english: 'everybody', chinese: '每一個人' },
+  { english: 'someone', chinese: '某一些' },
+  { english: 'somebody', chinese: '某一些' },
 ].map((w) => ({ ...w, categories: ['7_1'] })) as Array<NewWord>;
 
 const c7_2 = [

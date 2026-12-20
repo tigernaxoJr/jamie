@@ -7,7 +7,7 @@ const c6_1 = [
   { english: 'pound', chinese: '磅' },
   { english: 'mile', chinese: '英哩' },
   { english: 'block', chinese: '塊' },
-  { english: 'drop', chinese: '(液體)少許' },
+  { english: 'drop', chinese: '掉落' },
   { english: 'piece', chinese: '一片' },
 ].map((w) => ({ ...w, categories: ['6_1'] })) as Array<NewWord>;
 
@@ -38,17 +38,19 @@ const c6_3 = [
 
 const c6_4 = [
   { english: 'traffic', chinese: '交通' },
-  { english: 'airplane (plane)', chinese: '飛機' },
-  { english: 'bicycle (bike)', chinese: '腳踏車' },
+  { english: 'airplane', chinese: '飛機' },
+  { english: 'plane', chinese: '飛機' },
+  { english: 'bicycle', chinese: '腳踏車' },
+  { english: 'bike', chinese: '腳踏車' },
   { english: 'boat', chinese: '船' },
   { english: 'motorcycle', chinese: '摩托車' },
   { english: 'taxi', chinese: '計程車' },
-  { english: 'truck', chinese: '卡克' },
+  { english: 'truck', chinese: '卡車' },
 ].map((w) => ({ ...w, categories: ['6_4'] })) as Array<NewWord>;
 
 const c6_5 = [
   { english: 'weather', chinese: '天氣' },
-  { english: 'clear', chinese: '晴朗的' },
+  { english: 'clear', chinese: '清楚' },
   { english: 'cloudy', chinese: '陰天' },
   { english: 'rainy', chinese: '下雨天' },
   { english: 'sunny', chinese: '晴天' },
@@ -69,8 +71,10 @@ const c6_6 = [
   { english: 'lamp', chinese: '燈' },
   { english: 'radio', chinese: '收音機' },
   { english: 'refrigerator', chinese: '冰箱' },
-  { english: 'telephone (phone)', chinese: '電話' },
-  { english: 'television (TV)', chinese: '電視' },
+  { english: 'telephone', chinese: '電話' },
+  { english: 'phone', chinese: '電話' },
+  { english: 'television', chinese: '電視' },
+  { english: 'TV', chinese: '電視' },
   { english: 'video', chinese: '錄影' },
   { english: 'couch', chinese: '沙發 (長沙發)' },
   { english: 'piano', chinese: '鋼琴' },
@@ -78,10 +82,11 @@ const c6_6 = [
   { english: 'table', chinese: '桌子' },
 ].map((w) => ({ ...w, categories: ['6_6'] })) as Array<NewWord>;
 
-const c6_7 = [{ english: 'good-bye (goodbye, bye)', chinese: '拜拜' }].map((w) => ({
-  ...w,
-  categories: ['6_7'],
-})) as Array<NewWord>;
+const c6_7 = [
+  { english: 'good-bye', chinese: '拜拜' },
+  { english: 'goodbye', chinese: '拜拜' },
+  { english: 'bye', chinese: '拜拜' },
+].map((w) => ({ ...w, categories: ['6_7'] })) as Array<NewWord>;
 
 const c6_8 = [
   { english: 'air', chinese: '空氣' },
@@ -101,14 +106,14 @@ const c6_8 = [
 const c6_9 = [
   { english: 'break', chinese: '打破' },
   { english: 'climb', chinese: '爬' },
-  { english: 'cover', chinese: '覆蓋' },
+  { english: 'cover', chinese: '封面' },
   { english: 'cut', chinese: '剪' },
   { english: 'dig', chinese: '挖' },
   { english: 'fall', chinese: '掉落' },
   { english: 'hide', chinese: '躲' },
   { english: 'point', chinese: '點' },
   { english: 'smile', chinese: '微笑' },
-  { english: 'smoke', chinese: '冒煙' },
+  { english: 'smoke', chinese: '煙' },
   { english: 'touch', chinese: '摸' },
   { english: 'turn', chinese: '轉' },
   { english: 'wash', chinese: '洗' },

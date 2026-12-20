@@ -24,7 +24,7 @@ const c5_2 = [
   { english: 'past', chinese: '過去' },
   { english: 'eve', chinese: '前夕' },
   { english: 'age', chinese: '年齡' },
-  { english: 'present', chinese: '現在' },
+  { english: 'present', chinese: '禮物' },
   { english: 'future', chinese: '未來' },
   { english: 'moment', chinese: '時刻' },
 ].map((w) => ({ ...w, categories: ['5_2'] })) as Array<NewWord>;
@@ -64,7 +64,7 @@ const c5_5 = [
   { english: 'then', chinese: '然後' },
   { english: 'soon', chinese: '快' },
   { english: 'later', chinese: '稍後' },
-  { english: 'last', chinese: '最後/剛才 (時間點)' },
+  { english: 'last', chinese: '最後 (時間點)' },
 ].map((w) => ({ ...w, categories: ['5_5'] })) as Array<NewWord>;
 
 const c5_6 = [
@@ -93,11 +93,11 @@ const c5_7 = [
 ].map((w) => ({ ...w, categories: ['5_7'] })) as Array<NewWord>;
 
 const c5_8 = [
-  { english: 'bath', chinese: '洗澡' },
+  { english: 'bath', chinese: '澡' },
   { english: 'breakfast', chinese: '早餐' },
   { english: 'lunch', chinese: '午餐' },
   { english: 'dinner', chinese: '晚餐' },
-  { english: 'meal', chinese: '餐食' },
+  { english: 'meal', chinese: '餐點' },
   { english: 'clothes', chinese: '衣服' },
   { english: 'jacket', chinese: '夾克' },
   { english: 'jeans', chinese: '牛仔褲' },
@@ -119,13 +119,16 @@ const c5_9 = [
 ].map((w) => ({ ...w, categories: ['5_9'] })) as Array<NewWord>;
 
 const c5_10 = [
-  { english: 'be(been)', chinese: '是' },
+  { english: 'be', chinese: '是 (原型)' },
+  { english: 'been', chinese: '是 (過去分詞)' },
   { english: 'become', chinese: '變成' },
   { english: 'belong', chinese: '屬於' },
-  { english: 'follow', chinese: '跟隨/變成 (依圖片標註)' },
+  { english: 'follow', chinese: '跟隨' },
   { english: 'get', chinese: '得到' },
   { english: 'give', chinese: '給' },
-  { english: 'have (has, had)', chinese: '有' },
+  { english: 'have', chinese: '有' },
+  { english: 'has', chinese: '有 (第三人稱單數)' },
+  { english: 'had', chinese: '有 (過去式)' },
   { english: 'own', chinese: '擁有' },
 ].map((w) => ({ ...w, categories: ['5_10'] })) as Array<NewWord>;
 
